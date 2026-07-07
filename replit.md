@@ -1,45 +1,55 @@
-# [Project name]
+# LYX Esports Moderator Bot
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+## Overview
+A fully production-ready Telegram group moderation and engagement bot for the LYX Esports community. Built with TypeScript, Telegraf v4, and PostgreSQL via Drizzle ORM. Runs as a long-polling bot alongside an Express HTTP server.
 
-## Run & Operate
+## Architecture
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+### Monorepo structure (pnpm workspaces)
+- `artifacts/api-server/` — main Express + Telegraf app
+- `lib/db/` — Drizzle ORM schema and migrations
 
-## Stack
+### Bot entry point
+`artifacts/api-server/src/bot/index.ts` creates the Telegraf instance, registers all middleware and handlers, seeds the database, then launches long polling. Called from `src/index.ts` after the HTTP server starts.
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+### Key bot modules
+| Path | Purpose |
+|------|---------|
+| `bot/constants.ts` | CREATOR_ID (1302073426), ADMIN_LEVELS, PERMISSIONS map |
+| `bot/types.ts` | `BotContext` with session + dbUser |
+| `bot/seed.ts` | Seeds shop items (18), achievements (30), daily missions (7) |
+| `bot/middleware/spam.ts` | Flood/URL/profanity detection — auto-warns, escalates |
+| `bot/middleware/tracker.ts` | Per-message XP/coins (10 s cooldown), boost-aware |
+| `bot/services/user.ts` | `getOrCreateUser`, `getAdminLevel`, Creator auto-assign |
+| `bot/services/economy.ts` | `giveCoins/XP/Gems` with atomic Drizzle transaction for XP |
+| `bot/services/moderation.ts` | Warn→mute→ban escalation, `parseDuration` |
+| `bot/services/tournament.ts` | Register, bracket generation, winner logic |
+| `bot/services/shop.ts` | Purchase, inventory, sell, boost application |
+| `bot/services/ai.ts` | Rule-based keyword AI assistant (no external API) |
+| `bot/handlers/` | One file per feature domain (admin, moderation, tournament, economy, games, shop, profile, help, ai, start) |
 
-## Where things live
+### Database schema (`lib/db/src/schema/`)
+Tables: `users`, `admins`, `adminLinks`, `warnings`, `mutes`, `bans`, `reports`, `tournaments`, `tournamentParticipants`, `shopItems`, `inventoryItems`, `purchases`, `achievements`, `userAchievements`, `dailyMissions`, `userDailyMissions`, `economyTransactions`, `actionLogs`, `settings`
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+## Admin Level System
+| Level | Role |
+|-------|------|
+| 0 | Regular user |
+| 1-3 | Junior mod |
+| 4-6 | Senior mod |
+| 7-8 | Admin (can manage L1-L6) |
+| 9 | Sr Admin |
+| 10 | Creator (CREATOR_ID 1302073426, auto-assigned) |
 
-## Architecture decisions
+## Environment Secrets
+- `TELEGRAM_BOT_TOKEN` — required for bot to connect
+- `SESSION_SECRET` — for express sessions
+- `DATABASE_URL` — auto-set by Replit PostgreSQL integration
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
+## Running
+The single workflow `artifacts/api-server: API Server` starts both the HTTP server (port from `$PORT`) and the Telegram bot (long polling).
 
 ## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Russian language for bot messages
+- No external AI API — rule-based keyword assistant
+- Creator ID: 1302073426 (permanent, hardcoded)

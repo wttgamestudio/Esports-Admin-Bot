@@ -1,0 +1,1 @@
+- [LYX Esports Bot](lyx-bot.md) — full Telegraf v4 bot in artifacts/api-server/src/bot; Creator ID 1302073426; key decisions and critical fixes
