@@ -27,7 +27,7 @@ export function registerTournamentHandlers(bot: Telegraf<BotContext>): void {
 
     if (subCmd === "register") {
       const id = parseInt(args[1]);
-      if (isNaN(id)) { await ctx.reply("Использование: /tournament register <ID>"); return; }
+      if (isNaN(id)) { await ctx.reply("Использование: /tournament register [ID]"); return; }
       const result = await registerForTournament(id, ctx.from.id);
       await ctx.reply(result.success ? "✅ Регистрация прошла успешно!" : `❌ ${result.reason}`);
       return;
@@ -37,7 +37,7 @@ export function registerTournamentHandlers(bot: Telegraf<BotContext>): void {
       const actorLevel = await getAdminLevel(ctx.from.id);
       if (actorLevel < PERMISSIONS.EDIT_TOURNAMENT!) { await ctx.reply("❌ Недостаточно прав."); return; }
       const id = parseInt(args[1]);
-      if (isNaN(id)) { await ctx.reply("Использование: /tournament open <ID>"); return; }
+      if (isNaN(id)) { await ctx.reply("Использование: /tournament open [ID]"); return; }
       const [t] = await db.select().from(tournamentsTable).where(eq(tournamentsTable.id, id)).limit(1);
       if (!t) { await ctx.reply("❌ Турнир не найден."); return; }
       await db.update(tournamentsTable).set({ status: "open", updatedAt: new Date() }).where(eq(tournamentsTable.id, id));
@@ -49,7 +49,7 @@ export function registerTournamentHandlers(bot: Telegraf<BotContext>): void {
       const actorLevel = await getAdminLevel(ctx.from.id);
       if (actorLevel < PERMISSIONS.EDIT_TOURNAMENT!) { await ctx.reply("❌ Недостаточно прав."); return; }
       const id = parseInt(args[1]);
-      if (isNaN(id)) { await ctx.reply("Использование: /tournament close <ID>"); return; }
+      if (isNaN(id)) { await ctx.reply("Использование: /tournament close [ID]"); return; }
       await db.update(tournamentsTable).set({ status: "cancelled", updatedAt: new Date() }).where(eq(tournamentsTable.id, id));
       await ctx.reply("✅ Регистрация закрыта.");
       return;
@@ -57,7 +57,7 @@ export function registerTournamentHandlers(bot: Telegraf<BotContext>): void {
 
     if (subCmd === "bracket") {
       const id = parseInt(args[1]);
-      if (isNaN(id)) { await ctx.reply("Использование: /tournament bracket <ID>"); return; }
+      if (isNaN(id)) { await ctx.reply("Использование: /tournament bracket [ID]"); return; }
       await showBracket(ctx, id);
       return;
     }
@@ -66,7 +66,7 @@ export function registerTournamentHandlers(bot: Telegraf<BotContext>): void {
       const actorLevel = await getAdminLevel(ctx.from.id);
       if (actorLevel < PERMISSIONS.SET_TOURNAMENT_WINNERS!) { await ctx.reply("❌ Недостаточно прав."); return; }
       const id = parseInt(args[1]);
-      if (isNaN(id)) { await ctx.reply("Использование: /tournament winners <ID> @1place @2place @3place"); return; }
+      if (isNaN(id)) { await ctx.reply("Использование: /tournament winners [ID] @1place @2place @3place"); return; }
       await handleSetWinners(ctx, id, args.slice(2));
       return;
     }
@@ -75,7 +75,7 @@ export function registerTournamentHandlers(bot: Telegraf<BotContext>): void {
       const actorLevel = await getAdminLevel(ctx.from.id);
       if (actorLevel < PERMISSIONS.DELETE_TOURNAMENT!) { await ctx.reply("❌ Недостаточно прав."); return; }
       const id = parseInt(args[1]);
-      if (isNaN(id)) { await ctx.reply("Использование: /tournament delete <ID>"); return; }
+      if (isNaN(id)) { await ctx.reply("Использование: /tournament delete [ID]"); return; }
       await db.update(tournamentsTable).set({ status: "cancelled", updatedAt: new Date() }).where(eq(tournamentsTable.id, id));
       await ctx.reply("✅ Турнир удалён.");
       return;
