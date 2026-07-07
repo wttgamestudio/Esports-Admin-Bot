@@ -38,14 +38,14 @@ export function registerHelpHandlers(bot: Telegraf<BotContext>): void {
 
       `🏆 <b>Турниры:</b>\n` +
       `/tournament — список турниров\n` +
-      `/tournament register <ID> — регистрация\n\n` +
+      `/tournament register [ID] — регистрация\n\n` +
 
       `🛒 <b>Магазин:</b>\n` +
       `/shop — открыть магазин\n` +
       `/inventory — инвентарь\n` +
-      `/use <ID> — использовать предмет\n` +
-      `/gift <ID> @user — подарить\n` +
-      `/sell <ID> — продать (50% цены)\n\n` +
+      `/use [ID] — использовать предмет\n` +
+      `/gift [ID] @user — подарить\n` +
+      `/sell [ID] — продать (50% цены)\n\n` +
 
       `📜 /rules — правила сервера\n` +
       `/report @user причина — пожаловаться\n\n` +
@@ -64,7 +64,7 @@ export function registerHelpHandlers(bot: Telegraf<BotContext>): void {
         (level >= 4 ? `/purge — удалить все сообщения юзера\n/announce текст — объявление\n` : "") +
         (level >= 5 ? `/poll "Вопрос" | Вариант1 | Вариант2 — опрос\n` : "") +
         (level >= 5 ? `/give @user сумма [coins|xp|gems] — выдать\n` : "") +
-        (level >= 6 ? `/tournament create — создать турнир\n/tournament winners <ID> @1 @2 @3\n` : "") +
+        (level >= 6 ? `/tournament create — создать турнир\n/tournament winners [ID] @1 @2 @3\n` : "") +
         (level >= 7 ? `/take @user сумма — забрать монеты\n` : "") +
         "\n";
     }

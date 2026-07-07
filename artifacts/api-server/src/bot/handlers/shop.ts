@@ -181,7 +181,7 @@ export function registerShopHandlers(bot: Telegraf<BotContext>): void {
     const targetUsername = args[1]?.replace("@", "");
 
     if (isNaN(invId) || !targetUsername) {
-      await ctx.reply("Использование: /gift <ID> @username"); return;
+      await ctx.reply("Использование: /gift [ID] @username"); return;
     }
 
     const items = await getUserInventory(ctx.from.id);
