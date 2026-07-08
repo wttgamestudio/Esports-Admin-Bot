@@ -47,6 +47,17 @@ export function registerHelpHandlers(bot: Telegraf<BotContext>): void {
       `/gift [ID] @user — подарить\n` +
       `/sell [ID] — продать (50% цены)\n\n` +
 
+      `🎁 <b>Кейсы:</b>\n` +
+      `/cases — каталог кейсов\n` +
+      `/cases free — бесплатный кейс (24ч)\n` +
+      `/mycases — мои кейсы\n` +
+      `/cases open [ID] — открыть кейс с анимацией\n` +
+      `/cases multi [ID1] [ID2]... — открыть несколько\n` +
+      `/cases craft [ID1] [ID2] [ID3] — скрафтить кейс\n` +
+      `/cases info [common|rare|legendary] — дроп-таблица\n` +
+      `/cases history — история открытий\n` +
+      `/cases top — топ редких дропов\n\n` +
+
       `📜 /rules — правила сервера\n` +
       `/report @user причина — пожаловаться\n\n` +
 
