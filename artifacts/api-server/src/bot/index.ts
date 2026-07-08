@@ -13,6 +13,7 @@ import { registerShopHandlers } from "./handlers/shop.js";
 import { registerProfileHandlers } from "./handlers/profile.js";
 import { registerHelpHandlers } from "./handlers/help.js";
 import { registerAIHandlers } from "./handlers/ai.js";
+import { registerCasesHandlers } from "./handlers/cases.js";
 
 import { spamMiddleware } from "./middleware/spam.js";
 import { xpTrackerMiddleware } from "./middleware/tracker.js";
@@ -70,6 +71,7 @@ export async function startBot(): Promise<void> {
   registerEconomyHandlers(bot);
   registerGameHandlers(bot);
   registerShopHandlers(bot);
+  registerCasesHandlers(bot);
   registerProfileHandlers(bot);
   registerAIHandlers(bot);
 
@@ -101,6 +103,8 @@ export async function startBot(): Promise<void> {
       { command: "top", description: "Топ игроков" },
       { command: "shop", description: "Магазин" },
       { command: "inventory", description: "Инвентарь" },
+      { command: "cases", description: "Кейсы — открывай и выигрывай" },
+      { command: "mycases", description: "Мои кейсы" },
       { command: "tournament", description: "Турниры" },
       { command: "dice", description: "Игра: Кубики" },
       { command: "coinflip", description: "Игра: Монетка" },

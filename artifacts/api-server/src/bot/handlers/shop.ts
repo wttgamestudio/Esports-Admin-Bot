@@ -4,7 +4,8 @@ import { getOrCreateUser } from "../services/user.js";
 import { getShopItems, purchaseItem, getUserInventory, sellItem } from "../services/shop.js";
 import { shopCategoryKeyboard, shopItemsKeyboard, confirmPurchaseKeyboard } from "../keyboards/shop.js";
 import { db, shopItemsTable, inventoryItemsTable, usersTable } from "@workspace/db";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
+import { openNowKeyboard } from "./cases.js";
 import { escapeHtml, getAdminLevel } from "../services/user.js";
 import { PERMISSIONS } from "../constants.js";
 import { logAction } from "../services/logger.js";
@@ -96,10 +97,26 @@ export function registerShopHandlers(bot: Telegraf<BotContext>): void {
     }
 
     const item = result.item!;
-    await ctx.editMessageText(
-      `✅ <b>Покупка успешна!</b>\n\n${item.emoji} <b>${escapeHtml(item.name)}</b>\n\nПредмет добавлен в /inventory`,
-      { parse_mode: "HTML" }
-    );
+
+    if (item.type === "case") {
+      // Find the newly created inventory item
+      const [newInv] = await db
+        .select()
+        .from(inventoryItemsTable)
+        .where(and(eq(inventoryItemsTable.userId, ctx.from.id), eq(inventoryItemsTable.itemId, item.id), eq(inventoryItemsTable.isActive, true)))
+        .orderBy(desc(inventoryItemsTable.id))
+        .limit(1);
+
+      await ctx.editMessageText(
+        `✅ <b>Куплено!</b>\n\n${item.emoji} <b>${escapeHtml(item.name)}</b>\n\nОткрыть сейчас или сохранить в инвентарь?`,
+        { parse_mode: "HTML", reply_markup: newInv ? openNowKeyboard(newInv.id).reply_markup : undefined }
+      );
+    } else {
+      await ctx.editMessageText(
+        `✅ <b>Покупка успешна!</b>\n\n${item.emoji} <b>${escapeHtml(item.name)}</b>\n\nПредмет добавлен в /inventory`,
+        { parse_mode: "HTML" }
+      );
+    }
     await ctx.answerCbQuery("✅ Куплено!");
   });
 
